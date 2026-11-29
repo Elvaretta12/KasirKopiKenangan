@@ -324,7 +324,110 @@ function cekValidasiDanPromo(
 
 // Fitur Create (Jobdesk: Elvaretta - Diimplementasikan penuh pada Progress 3)
 async function tambahTransaksi(): Promise<void> {
-  console.log("\n[Info] Fitur Tambah Transaksi (Create) siap dikembangkan pada Progress 3.");
+  console.log("\n==========================================");
+  console.log("         TAMBAH TRANSAKSI BARU");
+  console.log("==========================================");
+
+  // 1. Input Nama Pelanggan
+  const namaPelanggan: string = await tanya("Nama Pelanggan              : ");
+  if (namaPelanggan === "") {
+    console.log("Nama pelanggan tidak boleh kosong! Transaksi dibatalkan.");
+    return;
+  }
+
+  // 2. Input Kategori Menu
+  console.log("Kategori: 1 = Kopi | 2 = Non-Kopi | 3 = Makanan");
+  const kategori: number = Number(await tanya("Pilih Kategori (1-3)      : "));
+  if (isNaN(kategori) || kategori < 1 || kategori > 3) {
+    console.log("Kategori tidak valid! Transaksi dibatalkan.");
+    return;
+  }
+
+  // 3. Input Ukuran (khusus minuman, makanan otomatis 1 = Regular)
+  let ukuran: number = 1;
+  if (kategori === 1 || kategori === 2) {
+    console.log("Ukuran  : 1 = Regular | 2 = Large (+Rp 4.000) | 3 = Jumbo (+Rp 8.000)");
+    ukuran = Number(await tanya("Pilih Ukuran (1-3)        : "));
+    if (isNaN(ukuran) || ukuran < 1 || ukuran > 3) {
+      console.log("Ukuran tidak valid! Transaksi dibatalkan.");
+      return;
+    }
+  }
+
+  // 4. Input Jumlah Beli
+  const jumlah: number = Number(await tanya("Jumlah Beli               : "));
+  if (isNaN(jumlah) || jumlah <= 0 || !Number.isInteger(jumlah)) {
+    console.log("Jumlah beli harus berupa bilangan bulat minimal 1! Transaksi dibatalkan.");
+    return;
+  }
+
+  // 5. Input Status Member
+  const inputMember: string = (await tanya("Apakah Member? (y/n)      : ")).toLowerCase();
+  if (inputMember !== "y" && inputMember !== "n") {
+    console.log("Input member tidak valid (harus y atau n)! Transaksi dibatalkan.");
+    return;
+  }
+  const isMember: boolean = inputMember === "y";
+
+  // 6. Input Metode Pembayaran
+  console.log("Metode  : 1 = Tunai | 2 = E-Wallet (Diskon +2%) | 3 = Kartu Debit (+Admin Rp 1.000)");
+  const metodeBayar: number = Number(await tanya("Pilih Metode Bayar (1-3)  : "));
+  if (isNaN(metodeBayar) || metodeBayar < 1 || metodeBayar > 3) {
+    console.log("Metode pembayaran tidak valid! Transaksi dibatalkan.");
+    return;
+  }
+
+  // Memanggil fungsi perhitungan logika bisnis UTS
+  const hasil: HasilHitung = hitungRincianTransaksi(
+    kategori,
+    jumlah,
+    isMember,
+    ukuran,
+    metodeBayar
+  );
+
+  // Membuat ID otomatis dengan format TRX-006, TRX-007, dst.
+  const idBaru: string = "TRX-" + String(counterId).padStart(3, "0");
+  counterId++;
+
+  // Menyusun objek transaksi baru sesuai interface Transaksi
+  const transaksiBaru: Transaksi = {
+    id: idBaru,
+    namaPelanggan,
+    kategori,
+    namaMenu: hasil.namaMenu,
+    hargaSatuan: hasil.hargaSatuan,
+    ukuran,
+    jumlah,
+    isMember,
+    metodeBayar,
+    namaMetode: hasil.namaMetode,
+    subtotal: hasil.subtotal,
+    persenDiskon: hasil.persenDiskon,
+    nilaiDiskon: hasil.nilaiDiskon,
+    pajak: hasil.pajak,
+    biayaAdmin: hasil.biayaAdmin,
+    totalBayar: hasil.totalBayar,
+  };
+
+  // Menyimpan ke dalam array daftarTransaksi
+  daftarTransaksi.push(transaksiBaru);
+
+  // Menampilkan struk transaksi yang berhasil disimpan
+  console.log("\n------------------------------------------");
+  console.log("       STRUK TRANSAKSI BERHASIL DISIMPAN");
+  console.log("------------------------------------------");
+  console.log("ID Transaksi   : " + transaksiBaru.id);
+  console.log("Pelanggan      : " + transaksiBaru.namaPelanggan + (isMember ? " (Member)" : " (Non-Member)"));
+  console.log("Menu           : " + transaksiBaru.namaMenu + " x" + transaksiBaru.jumlah);
+  console.log("Harga Satuan   : " + formatRupiah(transaksiBaru.hargaSatuan));
+  console.log("Subtotal       : " + formatRupiah(transaksiBaru.subtotal));
+  console.log("Diskon (" + transaksiBaru.persenDiskon + "%)   : -" + formatRupiah(transaksiBaru.nilaiDiskon));
+  console.log("PPN (10%)      : +" + formatRupiah(transaksiBaru.pajak));
+  console.log("Biaya Admin    : +" + formatRupiah(transaksiBaru.biayaAdmin));
+  console.log("TOTAL BAYAR    : " + formatRupiah(transaksiBaru.totalBayar));
+  console.log("Metode Bayar   : " + transaksiBaru.namaMetode);
+  console.log("------------------------------------------");
 }
 
 // Fitur Read Semua Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 4)
