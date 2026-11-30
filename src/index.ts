@@ -335,8 +335,22 @@ function cetakStrukTransaksi(trx: Transaksi, judulStruk: string): void {
   console.log("Biaya Admin    : +" + formatRupiah(trx.biayaAdmin));
   console.log("TOTAL BAYAR    : " + formatRupiah(trx.totalBayar));
   console.log("Metode Bayar   : " + trx.namaMetode);
+
+  // Mengecek kelayakan bonus poin menggunakan fungsi cekValidasiDanPromo
+  const dapatBonusPoin: boolean = cekValidasiDanPromo(
+    trx.jumlah,
+    trx.totalBayar,
+    trx.isMember,
+    trx.metodeBayar
+  );
+  if (dapatBonusPoin && trx.isMember && trx.totalBayar >= 50000){
+    console.log("Status Promo : Selamat Anda Mendapat Double Poin Reward Member!")
+  } else {
+    console.log("Status Promo : Transaksi Reguler (Poin Standar).");
+  }
   console.log("------------------------------------------");
 }
+
 // Fitur Create (Jobdesk: Elvaretta - Diimplementasikan penuh pada Progress 3)
 async function tambahTransaksi(): Promise<void> {
   console.log("\n==========================================");
