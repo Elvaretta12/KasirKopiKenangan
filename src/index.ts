@@ -321,7 +321,22 @@ function cekValidasiDanPromo(
 // ----------------------------------------------------------------------
 // BAGIAN FITUR CRUD & SEARCH (KERANGKA PROGRESS 2)
 // ----------------------------------------------------------------------
-
+function cetakStrukTransaksi(trx: Transaksi, judulStruk: string): void {
+  console.log("\n------------------------------------------");
+  console.log("       " + judulStruk);
+  console.log("------------------------------------------");
+  console.log("ID Transaksi   : " + trx.id);
+  console.log("Pelanggan      : " + trx.namaPelanggan + (trx.isMember ? " (Member)" : " (Non-Member)"));
+  console.log("Menu           : " + trx.namaMenu + " x" + trx.jumlah);
+  console.log("Harga Satuan   : " + formatRupiah(trx.hargaSatuan));
+  console.log("Subtotal       : " + formatRupiah(trx.subtotal));
+  console.log("Diskon (" + trx.persenDiskon + "%)   : -" + formatRupiah(trx.nilaiDiskon));
+  console.log("PPN (10%)      : +" + formatRupiah(trx.pajak));
+  console.log("Biaya Admin    : +" + formatRupiah(trx.biayaAdmin));
+  console.log("TOTAL BAYAR    : " + formatRupiah(trx.totalBayar));
+  console.log("Metode Bayar   : " + trx.namaMetode);
+  console.log("------------------------------------------");
+}
 // Fitur Create (Jobdesk: Elvaretta - Diimplementasikan penuh pada Progress 3)
 async function tambahTransaksi(): Promise<void> {
   console.log("\n==========================================");
@@ -413,21 +428,7 @@ async function tambahTransaksi(): Promise<void> {
   // Menyimpan ke dalam array daftarTransaksi
   daftarTransaksi.push(transaksiBaru);
 
-  // Menampilkan struk transaksi yang berhasil disimpan
-  console.log("\n------------------------------------------");
-  console.log("       STRUK TRANSAKSI BERHASIL DISIMPAN");
-  console.log("------------------------------------------");
-  console.log("ID Transaksi   : " + transaksiBaru.id);
-  console.log("Pelanggan      : " + transaksiBaru.namaPelanggan + (isMember ? " (Member)" : " (Non-Member)"));
-  console.log("Menu           : " + transaksiBaru.namaMenu + " x" + transaksiBaru.jumlah);
-  console.log("Harga Satuan   : " + formatRupiah(transaksiBaru.hargaSatuan));
-  console.log("Subtotal       : " + formatRupiah(transaksiBaru.subtotal));
-  console.log("Diskon (" + transaksiBaru.persenDiskon + "%)   : -" + formatRupiah(transaksiBaru.nilaiDiskon));
-  console.log("PPN (10%)      : +" + formatRupiah(transaksiBaru.pajak));
-  console.log("Biaya Admin    : +" + formatRupiah(transaksiBaru.biayaAdmin));
-  console.log("TOTAL BAYAR    : " + formatRupiah(transaksiBaru.totalBayar));
-  console.log("Metode Bayar   : " + transaksiBaru.namaMetode);
-  console.log("------------------------------------------");
+  cetakStrukTransaksi(transaksiBaru, "STRUK TRANSAKSI BERHASIL DISIMPAN");
 }
 
 // Fitur Read Semua Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 4)
