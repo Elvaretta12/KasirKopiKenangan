@@ -495,9 +495,32 @@ function tampilSemuaData(): void {
   console.log(`Total Pendapatan     : ${formatRupiah(totalPendapatan)}`);
   console.log("=====================================================================================\n");
 }
-// Fitur Read Detail by ID (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 4)
 async function tampilDetailById(): Promise<void> {
-  console.log("\n[Info] Fitur Detail Transaksi by ID (Read) siap dikembangkan pada Progress 4.");
+  console.log("\n----------------------------------------");
+  console.log("     LIHAT DETAIL TRANSAKSI BY ID");
+  console.log("----------------------------------------");
+
+  if (daftarTransaksi.length === 0) {
+    console.log("Belum ada data transaksi yang tersimpan.");
+    return;
+  }
+
+  const inputId = await tanya("Masukkan ID Transaksi (contoh: TRX-001) : ");
+  const idDicari = inputId.trim().toUpperCase();
+
+  if (idDicari === "") {
+    console.log("[Error] ID Transaksi tidak boleh kosong!");
+    return;
+  }
+
+  const transaksiDitemukan = daftarTransaksi.find((trx) => trx.id === idDicari);
+
+  if (!transaksiDitemukan) {
+    console.log(`[Info] Transaksi dengan ID "${idDicari}" tidak ditemukan.`);
+    return;
+  }
+
+  cetakStrukTransaksi(transaksiDitemukan, "DETAIL TRANSAKSI");
 }
 
 // Fitur Update Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 5)
