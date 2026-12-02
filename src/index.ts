@@ -459,9 +459,42 @@ function cetakHeaderTabelTransaksi() : void {
 }
 
 function tampilSemuaData(): void {
-  console.log("\n[Info] Fitur Lihat Semua Transaksi (Read) siap dikembangkan pada Progress 4.");
-}
+  console.log("\n=====================================================================================");
+  console.log("                           DAFTAR SELURUH TRANSAKSI");
+  console.log("=====================================================================================");
 
+  if (daftarTransaksi.length === 0) {
+    console.log("Belum ada data transaksi yang tersimpan.");
+    return;
+  }
+
+  cetakHeaderTabelTransaksi();
+
+  let totalPendapatan = 0;
+
+  for (let i = 0; i < daftarTransaksi.length; i++) {
+    const trx = daftarTransaksi[i];
+    const labelMember = trx.isMember ? " (M)" : "";
+    const namaTampil = (trx.namaPelanggan + labelMember).slice(0, 16);
+    const menuTampil = trx.namaMenu.slice(0, 18);
+
+    console.log(
+      trx.id.padEnd(10) +
+      namaTampil.padEnd(18) +
+      menuTampil.padEnd(20) +
+      String(trx.jumlah).padEnd(6) +
+      String(trx.metodeBayar).padEnd(15) + 
+      formatRupiah(trx.totalBayar)
+    );
+
+    totalPendapatan += trx.totalBayar;
+  }
+
+  console.log("-------------------------------------------------------------------------------------");
+  console.log(`Total Data Transaksi : ${daftarTransaksi.length} transaksi`);
+  console.log(`Total Pendapatan     : ${formatRupiah(totalPendapatan)}`);
+  console.log("=====================================================================================\n");
+}
 // Fitur Read Detail by ID (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 4)
 async function tampilDetailById(): Promise<void> {
   console.log("\n[Info] Fitur Detail Transaksi by ID (Read) siap dikembangkan pada Progress 4.");
