@@ -446,6 +446,18 @@ async function tambahTransaksi(): Promise<void> {
 }
 
 // Fitur Read Semua Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 4)
+function cetakHeaderTabelTransaksi() : void {
+  console.log(
+    "ID".padEnd(10) +
+    "Pelanggan".padEnd(18) +
+    "Menu".padEnd(20) +
+    "Qty".padEnd(6) +
+    "Metode".padEnd(15) +
+    "Total Bayar"
+  );
+  console.log("----------------------------------------------------------");
+}
+
 function tampilSemuaData(): void {
   console.log("\n[Info] Fitur Lihat Semua Transaksi (Read) siap dikembangkan pada Progress 4.");
 }
