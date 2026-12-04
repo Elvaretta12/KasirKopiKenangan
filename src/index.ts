@@ -665,9 +665,39 @@ async function ubahTransaksi(): Promise<void> {
   cetakStrukTransaksi(daftarTransaksi[index], "STRUK TRANSAKSI SETELAH UPDATE");
 }
 
-// Fitur Delete Data (Jobdesk: Sapta - Diimplementasikan penuh pada Progress 5)
+// Fitur Delete Data (Jobdesk: Sapta - Progress 5)
 async function hapusTransaksi(): Promise<void> {
-  console.log("\n[Info] Fitur Hapus Transaksi (Delete) siap dikembangkan pada Progress 5.");
+  const index = await cariIndexTransaksiById("HAPUS TRANSAKSI (DELETE)");
+  if (index === -1) {
+    return;
+  }
+
+  const target = daftarTransaksi[index];
+
+  console.log("\n--- Ringkasan Transaksi yang Akan Dihapus ---");
+  console.log(`ID Transaksi  : ${target.id}`);
+  console.log(`Pelanggan     : ${target.namaPelanggan} (${target.isMember ? "Member" : "Non-Member"})`);
+  console.log(`Menu          : ${target.namaMenu} x${target.jumlah}`);
+  console.log(`Metode Bayar  : ${target.metodeBayar}`);
+  console.log(`Total Bayar   : ${formatRupiah(target.totalBayar)}`);
+  console.log("---------------------------------------------");
+
+  while (true) {
+    const konfirmasi = await tanya("Yakin ingin menghapus transaksi ini? (Y/N) : ");
+    const jawaban = konfirmasi.trim().toUpperCase();
+
+    if (jawaban === "Y") {
+      const [terhapus] = daftarTransaksi.splice(index, 1);
+      console.log(`\n[Sukses] Transaksi ${terhapus.id} (${terhapus.namaPelanggan}) berhasil dihapus.`);
+      console.log(`Sisa data transaksi saat ini: ${daftarTransaksi.length} transaksi.`);
+      break;
+    } else if (jawaban === "N") {
+      console.log("\n[Batal] Penghapusan transaksi dibatalkan. Data tetap tersimpan.");
+      break;
+    } else {
+      console.log("[Error] Masukkan huruf Y untuk Ya atau N untuk Tidak!");
+    }
+  }
 }
 
 // Fitur Search Data (Jobdesk: Sapta - Diimplementasikan penuh pada Progress 6)
