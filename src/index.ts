@@ -552,9 +552,117 @@ async function cariIndexTransaksiById(judulMenu: string): Promise<number> {
   return index;
 }
 
-// Fitur Update Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 5)
+// Fitur Update Data (Jobdesk: Rasya - Progress 5)
 async function ubahTransaksi(): Promise<void> {
-  console.log("\n[Info] Fitur Ubah Transaksi (Update) siap dikembangkan pada Progress 5.");
+  const index = await cariIndexTransaksiById("UBAH TRANSAKSI (UPDATE)");
+  if (index === -1) {
+    return;
+  }
+
+  const trxLama = daftarTransaksi[index];
+  const labelUkuran = (uk: number): string =>
+    uk === 1 ? "Regular" : uk === 2 ? "Large" : "Jumbo";
+
+  console.log("\n--- Data Saat Ini ---");
+  console.log(`ID Transaksi  : ${trxLama.id}`);
+  console.log(`Pelanggan     : ${trxLama.namaPelanggan} (${trxLama.isMember ? "Member" : "Non-Member"})`);
+  console.log(`Menu          : ${trxLama.namaMenu} [${trxLama.kategori}]`);
+  console.log(`Jumlah        : ${trxLama.jumlah}`);
+  if (trxLama.kategori === 1 || trxLama.kategori === 2) {
+    console.log(`Ukuran        : ${trxLama.ukuran} (${labelUkuran(trxLama.ukuran)})`);
+  }
+  console.log(`Metode Bayar  : ${trxLama.namaMetode}`);
+  console.log(`Total Bayar   : ${formatRupiah(trxLama.totalBayar)}`);
+  console.log("---------------------------------------------");
+  console.log("(Tekan Enter tanpa mengisi jika tidak ingin mengubah kolom)\n");
+
+  // 1. Input Jumlah Baru (Opsional)
+  let jumlahBaru = trxLama.jumlah;
+  while (true) {
+    const inputJumlah = await tanya(`Jumlah baru [${trxLama.jumlah}] : `);
+    if (inputJumlah.trim() === "") {
+      break;
+    }
+    const angkaJumlah = Number(inputJumlah.trim());
+    if (!Number.isInteger(angkaJumlah) || angkaJumlah <= 0) {
+      console.log("[Error] Jumlah harus berupa angka bulat lebih dari 0!");
+      continue;
+    }
+    jumlahBaru = angkaJumlah;
+    break;
+  }
+
+  // 2. Input Ukuran Baru (Khusus Minuman, Opsional)
+  let ukuranBaru = trxLama.ukuran;
+  let hargaSatuanBaru = trxLama.hargaSatuan;
+  if (trxLama.kategori === 1 || trxLama.kategori === 2) {
+    console.log("Ukuran: 1 = Regular | 2 = Large (+Rp 4.000) | 3 = Jumbo (+Rp 8.000)");
+    while (true) {
+      const inputUkuran = await tanya(`Ukuran baru [${trxLama.ukuran} - ${labelUkuran(trxLama.ukuran)}] : `);
+      if (inputUkuran.trim() === "") {
+        break;
+      }
+      const angkaUkuran = Number(inputUkuran.trim());
+      if (angkaUkuran !== 1 && angkaUkuran !== 2 && angkaUkuran !== 3) {
+        console.log("[Error] Pilih ukuran 1, 2, atau 3!");
+        continue;
+      }
+      ukuranBaru = angkaUkuran;
+      break;
+    }
+  }
+
+  // 3. Input Metode Bayar Baru (Opsional)
+  let metodeBaru = trxLama.metodeBayar;
+  console.log("Metode: 1 = Tunai | 2 = E-Wallet (Diskon +2%) | 3 = Kartu Debit (+Admin Rp 1.000)");
+  while (true) {
+    const inputMetode = await tanya(`Metode bayar baru [${trxLama.metodeBayar}] : `);
+    if (inputMetode.trim() === "") {
+      break;
+    }
+    const angkaMetode = Number(inputMetode.trim());
+    if (angkaMetode === 1) {
+      metodeBaru = 1;
+      break;
+    } else if (angkaMetode === 2) {
+      metodeBaru = 2;
+      break;
+    } else if (angkaMetode === 3) {
+      metodeBaru = 3;
+      break;
+    } else {
+      console.log("[Error] Pilih metode bayar 1, 2, atau 3!");
+    }
+  }
+
+  // 4. Hitung ulang rincian & total bayar terbaru
+  const hasilHitung = hitungRincianTransaksi(
+    trxLama.kategori,
+    jumlahBaru,
+    trxLama.isMember,
+    ukuranBaru,
+    metodeBaru
+  );
+  hargaSatuanBaru = hasilHitung.hargaSatuan;
+
+  // 5. Simpan pembaruan ke array daftarTransaksi
+  daftarTransaksi[index] = {
+    ...trxLama,
+    ukuran: ukuranBaru,
+    hargaSatuan: hargaSatuanBaru,
+    jumlah: jumlahBaru,
+    metodeBayar: metodeBaru,
+    namaMetode: hasilHitung.namaMetode,
+    subtotal: hasilHitung.subtotal,
+    persenDiskon: hasilHitung.persenDiskon,
+    nilaiDiskon: hasilHitung.nilaiDiskon,
+    pajak: hasilHitung.pajak,
+    biayaAdmin: hasilHitung.biayaAdmin,
+    totalBayar: hasilHitung.totalBayar,
+  };
+
+  console.log(`\n[Sukses] Transaksi ${trxLama.id} berhasil diperbarui!`);
+  cetakStrukTransaksi(daftarTransaksi[index], "STRUK TRANSAKSI SETELAH UPDATE");
 }
 
 // Fitur Delete Data (Jobdesk: Sapta - Diimplementasikan penuh pada Progress 5)
