@@ -523,6 +523,35 @@ async function tampilDetailById(): Promise<void> {
   cetakStrukTransaksi(transaksiDitemukan, "DETAIL TRANSAKSI");
 }
 
+// Helper mencari posisi (index) transaksi berdasarkan ID untuk Update & Delete
+async function cariIndexTransaksiById(judulMenu: string): Promise<number> {
+  console.log("\n---------------------------------------------");
+  console.log(`            ${judulMenu}`);
+  console.log("---------------------------------------------");
+
+  if (daftarTransaksi.length === 0) {
+    console.log("[Info] Belum ada data transaksi tersimpan.");
+    return -1;
+  }
+
+  const inputId = await tanya("Masukkan ID Transaksi (contoh: TRX-001) : ");
+  const idDicari = inputId.trim().toUpperCase();
+
+  if (idDicari === "") {
+    console.log("[Error] ID Transaksi tidak boleh kosong!");
+    return -1;
+  }
+
+  const index = daftarTransaksi.findIndex((trx) => trx.id.toUpperCase() === idDicari);
+
+  if (index === -1) {
+    console.log(`[Info] Transaksi dengan ID "${idDicari}" tidak ditemukan.`);
+    return -1;
+  }
+
+  return index;
+}
+
 // Fitur Update Data (Jobdesk: Rasya - Diimplementasikan penuh pada Progress 5)
 async function ubahTransaksi(): Promise<void> {
   console.log("\n[Info] Fitur Ubah Transaksi (Update) siap dikembangkan pada Progress 5.");
