@@ -700,6 +700,45 @@ async function hapusTransaksi(): Promise<void> {
   }
 }
 
+// Helper mencetak tabel hasil pencarian transaksi (Jobdesk: Elvaretta - Progress 6)
+function cetakHasilPencarian(hasil: Transaksi[], keteranganFilter: string): void {
+  console.log("\n=====================================================================================");
+  console.log(`   HASIL PENCARIAN TRANSAKSI (${keteranganFilter})`);
+  console.log("=====================================================================================");
+
+  if (hasil.length === 0) {
+    console.log("[Info] Tidak ada transaksi yang sesuai dengan kriteria pencarian.");
+    console.log("=====================================================================================\n");
+    return;
+  }
+
+  cetakHeaderTabelTransaksi();
+
+  let totalNilai = 0;
+  for (let i = 0; i < hasil.length; i++) {
+    const trx = hasil[i];
+    const labelMember = trx.isMember ? " (M)" : "";
+    const namaTampil = (trx.namaPelanggan + labelMember).slice(0, 16);
+    const menuTampil = trx.namaMenu.slice(0, 18);
+
+    console.log(
+      trx.id.padEnd(10) +
+      namaTampil.padEnd(18) +
+      menuTampil.padEnd(20) +
+      String(trx.jumlah).padEnd(6) +
+      trx.namaMetode.padEnd(15) +
+      formatRupiah(trx.totalBayar)
+    );
+
+    totalNilai += trx.totalBayar;
+  }
+
+  console.log("-------------------------------------------------------------------------------------");
+  console.log(`Ditemukan            : ${hasil.length} transaksi`);
+  console.log(`Total Nominal Hasil  : ${formatRupiah(totalNilai)}`);
+  console.log("=====================================================================================\n");
+}
+
 // Fitur Search Data (Jobdesk: Sapta - Diimplementasikan penuh pada Progress 6)
 async function cariTransaksi(): Promise<void> {
   console.log("\n[Info] Fitur Cari Transaksi (Search) siap dikembangkan pada Progress 6.");
