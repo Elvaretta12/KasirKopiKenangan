@@ -755,8 +755,9 @@ async function cariTransaksi(): Promise<void> {
   console.log("2. Filter berdasarkan Kategori Menu (Kopi / Non-Kopi / Makanan)");
   console.log("3. Filter berdasarkan Status Member (Member / Non-Member)");
   console.log("4. Pencarian Kombinasi (Kata Kunci + Filter Kategori)");
+  console.log("5. Filter berdasarkan Metode Pembayaran (Tunai / E-Wallet / Kartu Debit)");
 
-  const pilihanCari = await tanya("Pilih mode pencarian (1-4) : ");
+  const pilihanCari = await tanya("Pilih mode pencarian (1-5) : ");
 
   if (pilihanCari === "1") {
     const keyword = (await tanya("Masukkan kata kunci (nama pelanggan / menu) : ")).toLowerCase();
@@ -815,6 +816,18 @@ async function cariTransaksi(): Promise<void> {
 
     const labelKat = kat === 0 ? "Semua Kategori" : kat === 1 ? "Kopi" : kat === 2 ? "Non-Kopi" : "Makanan";
     cetakHasilPencarian(hasil, `Kata Kunci: "${keyword || "-"}" + ${labelKat}`);
+
+  } else if (pilihanCari === "5") {
+    console.log("Metode: 1 = Tunai | 2 = E-Wallet | 3 = Kartu Debit");
+    const metode = Number(await tanya("Pilih Metode Pembayaran (1-3) : "));
+    if (metode !== 1 && metode !== 2 && metode !== 3) {
+      console.log("[Error] Pilihan metode pembayaran tidak valid!");
+      return;
+    }
+
+    const namaMetode = metode === 1 ? "Tunai" : metode === 2 ? "E-Wallet" : "Kartu Debit";
+    const hasil = daftarTransaksi.filter((trx) => trx.metodeBayar === metode);
+    cetakHasilPencarian(hasil, `Metode Bayar: ${namaMetode}`);
 
   } else {
     console.log("[Error] Pilihan mode pencarian tidak valid!");
