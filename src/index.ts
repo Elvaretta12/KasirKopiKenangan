@@ -739,9 +739,86 @@ function cetakHasilPencarian(hasil: Transaksi[], keteranganFilter: string): void
   console.log("=====================================================================================\n");
 }
 
-// Fitur Search Data (Jobdesk: Sapta - Diimplementasikan penuh pada Progress 6)
+// Fitur Search Data Lengkap (Jobdesk: Rasya & Sapta - Progress 6)
 async function cariTransaksi(): Promise<void> {
-  console.log("\n[Info] Fitur Cari Transaksi (Search) siap dikembangkan pada Progress 6.");
+  console.log("\n---------------------------------------------");
+  console.log("         CARI TRANSAKSI (SEARCH)");
+  console.log("---------------------------------------------");
+
+  if (daftarTransaksi.length === 0) {
+    console.log("[Info] Belum ada data transaksi yang tersimpan.");
+    return;
+  }
+
+  console.log("Mode Pencarian:");
+  console.log("1. Cari berdasarkan Kata Kunci (Nama Pelanggan / Menu)");
+  console.log("2. Filter berdasarkan Kategori Menu (Kopi / Non-Kopi / Makanan)");
+  console.log("3. Filter berdasarkan Status Member (Member / Non-Member)");
+  console.log("4. Pencarian Kombinasi (Kata Kunci + Filter Kategori)");
+
+  const pilihanCari = await tanya("Pilih mode pencarian (1-4) : ");
+
+  if (pilihanCari === "1") {
+    const keyword = (await tanya("Masukkan kata kunci (nama pelanggan / menu) : ")).toLowerCase();
+    if (keyword === "") {
+      console.log("[Error] Kata kunci pencarian tidak boleh kosong!");
+      return;
+    }
+
+    const hasil = daftarTransaksi.filter(
+      (trx) =>
+        trx.namaPelanggan.toLowerCase().includes(keyword) ||
+        trx.namaMenu.toLowerCase().includes(keyword)
+    );
+    cetakHasilPencarian(hasil, `Kata Kunci: "${keyword}"`);
+
+  } else if (pilihanCari === "2") {
+    console.log("Kategori: 1 = Kopi | 2 = Non-Kopi | 3 = Makanan");
+    const kat = Number(await tanya("Pilih Kategori (1-3) : "));
+    if (kat !== 1 && kat !== 2 && kat !== 3) {
+      console.log("[Error] Pilihan kategori tidak valid!");
+      return;
+    }
+
+    const namaKat = kat === 1 ? "Kopi" : kat === 2 ? "Non-Kopi" : "Makanan";
+    const hasil = daftarTransaksi.filter((trx) => trx.kategori === kat);
+    cetakHasilPencarian(hasil, `Kategori: ${namaKat}`);
+
+  } else if (pilihanCari === "3") {
+    const status = (await tanya("Filter status member? (y = Member / n = Non-Member) : ")).toLowerCase();
+    if (status !== "y" && status !== "n") {
+      console.log("[Error] Masukkan huruf y atau n!");
+      return;
+    }
+
+    const targetMember = status === "y";
+    const hasil = daftarTransaksi.filter((trx) => trx.isMember === targetMember);
+    cetakHasilPencarian(hasil, targetMember ? "Status: Member" : "Status: Non-Member");
+
+  } else if (pilihanCari === "4") {
+    const keyword = (await tanya("Masukkan kata kunci pelanggan/menu (kosongkan jika semua) : ")).toLowerCase();
+    console.log("Kategori: 0 = Semua | 1 = Kopi | 2 = Non-Kopi | 3 = Makanan");
+    const kat = Number(await tanya("Pilih Filter Kategori (0-3) : "));
+    if (isNaN(kat) || kat < 0 || kat > 3) {
+      console.log("[Error] Pilihan kategori tidak valid!");
+      return;
+    }
+
+    const hasil = daftarTransaksi.filter((trx) => {
+      const cocokKeyword =
+        keyword === "" ||
+        trx.namaPelanggan.toLowerCase().includes(keyword) ||
+        trx.namaMenu.toLowerCase().includes(keyword);
+      const cocokKategori = kat === 0 || trx.kategori === kat;
+      return cocokKeyword && cocokKategori;
+    });
+
+    const labelKat = kat === 0 ? "Semua Kategori" : kat === 1 ? "Kopi" : kat === 2 ? "Non-Kopi" : "Makanan";
+    cetakHasilPencarian(hasil, `Kata Kunci: "${keyword || "-"}" + ${labelKat}`);
+
+  } else {
+    console.log("[Error] Pilihan mode pencarian tidak valid!");
+  }
 }
 
 // ----------------------------------------------------------------------
