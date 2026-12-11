@@ -50,3 +50,11 @@
 | Elvaretta Dwi Aristawati - NIM 263140701111052 | `feat/update-delete-helper` | https://github.com/Saptaayu/PROJECT-UAS.git | Menambahkan pembantu cariIndexTransaksiById menggunakan findIndex |
 | Sapta Ayu Mardani - NIM 263140701111056 | `feat/delete-transaksi` | https://github.com/Saptaayu/PROJECT-UAS.git | Implementasi hapusTransaksi fitur delete dengan konfirmasi |
 | Muhamad Rasya Aprillah Al Farisi - NIM263140701111047 | `feat/update-transaksi` | https://github.com/Saptaayu/PROJECT-UAS.git | Implementasi ubahTransaksi update feature |
+
+### Progress 6 - Implementasi Fitur Search dan Integrasi Materi (Senin, 7 Des 2026)
+
+| Nama & NIM | Branch | Link Repository | Bagian yang Dikerjakan |
+| :--- | :--- | :--- | :--- |
+| Elvaretta Dwi Aristawati - NIM 263140701111052 | `feat/search-helper` | https://github.com/Saptaayu/PROJECT-UAS.git | Menambahkan pembantu cetakHasilPencarian untuk fitur search- |
+| Sapta Ayu Mardani - NIM 263140701111056 | `feat/search-filter` | https://github.com/Saptaayu/PROJECT-UAS.git | fitur search bagian melengkapi filter status member dan pencarian kombinasi pada cariTransaksi |
+| Muhamad Rasya Aprillah Al Farisi - NIM263140701111047 | `feat/search-metode` | https://github.com/Saptaayu/PROJECT-UAS.git | tambah filter metode pembayaran (mode 5) pada cariTransaksi |
